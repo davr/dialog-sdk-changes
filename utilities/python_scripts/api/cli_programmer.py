@@ -146,6 +146,8 @@ class CliProgrammer(Application):
         cmd = ['--cfg', self.__temp_cfg]
 
         if serial_port:
+            if check_booter_load:
+                cmd.append('--check-booter-load')
             cmd.append(str(serial_port))
         else:
             # Start JLinkGDBServer instance if needed
