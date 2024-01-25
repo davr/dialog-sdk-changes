@@ -144,6 +144,9 @@ class CliProgrammer(Application):
 
     def run(self, check_booter_load=True, serial_port=None, **kwargs):
         cmd = ['--cfg', self.__temp_cfg]
+        print("Cfg:")
+        with open(self.__temp_cfg, "r") as f:
+            print(f.read())
 
         if serial_port:
             if check_booter_load:
@@ -160,6 +163,8 @@ class CliProgrammer(Application):
             cmd.append('gdbserver')
 
         kwargs['args'] = cmd + kwargs.get('args', [])
+        print("Exec cmd: ")
+        print(" ".join(kwargs['args']))
         return super(CliProgrammer, self).run(**kwargs)
 
     def read_flash_info(self, **kwargs):
