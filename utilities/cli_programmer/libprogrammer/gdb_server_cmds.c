@@ -165,6 +165,56 @@ static time_ms_t gdb_server_get_current_time_ms(void)
 }
 #endif
 
+
+
+
+struct cmdinfo {
+        uint8_t id;
+        char* name;
+        char* desc;
+};
+
+struct cmdinfo CMD_DB[] = {
+        {0x01,"Write","Write data to RAM"},
+        {0x02,"Read","Read data from RAM"},
+        {0x03,"Copy to QSPI","Copy data from RAM to QSPI memory"},
+        {0x04,"Erase QSPI","Erase part of the QSPI memory"},
+        {0x05,"Run","Execute part of the code"},
+        {0x06,"Write OTP","Write data to OTP memory"},
+        {0x07,"Read OTP","Read data from OTP memory"},
+        {0x08,"Read QSPI","Read data from QSPI memory"},
+        {0x09,"Customer specific","Perform customer specific action"},
+        {0x0A,"Read partition table","Read partition table from QSPI memory"},
+        {0x0B,"Get version","Get uartboot's version"},
+        {0x0C,"Chip erase QSPI","Erase whole QSPI FLASH memory"},
+        {0x0D,"Is empty QSPI","Check that (part of) QSPI memory is empty"},
+        {0x0E,"Read partition","Read data from QSPI FLASH partion"},
+        {0x0F,"Write partition","Write data to QSPI FLASH partion"},
+        {0x10,"Get QSPI state","Get QSPI controller state"},
+        {0x11,"GPIO WD","Enable external watchdog notifying"},
+        {0x12,"QSPI direct write","Write data directly to QSPI memory"},
+        {0x14,"Copy to OQSPI","Copy data from RAM to OQSPI memory"},
+        {0x15,"Erase OQSPI","Erase part of the OQSPI memory"},
+        {0x16,"Read OQSPI","Read data from OQSPI memory"},
+        {0x17,"Chip erase OQSPI","Erase whole OQSPI FLASH memory"},
+        {0x18,"Is empty OQSPI","Check that (part of) OQSPI memory is empty"},
+        {0x19,"Get OQSPI state","Get OQSPI controller state"},
+        {0x1A,"OQSPI direct write","Write data directly to OQSPI memory"},
+        {0x30,"Change baudrate","Change communication UART's baudrate"},
+        {0xFF,"Dummy","Write 'Live' marker to data buffer"},
+};
+
+struct cmdinfo* get_cmd_info(uint8_t id) {
+        for(int i=0; i<sizeof(CMD_DB)/sizeof(struct cmdinfo*);i++) {
+                if(id == CMD_DB[i].id) {
+                        return &CMD_DB[i];
+                }
+        }
+        return NULL;
+}
+
+
+
 /* set fields in swd_addr structure */
 static void set_swd_addresses(void)
 {
@@ -873,6 +923,9 @@ static int gdb_server_send_read_cmd(uint32_t addr, uint32_t len)
 /* send write command to GDB Server, command syntax typical for GDB */
 static int gdb_server_send_write_cmd(uint32_t addr, uint32_t data_len, const uint8_t *data)
 {
+#ifdef DBG_GDB_SERVER
+        printf("<WRT 0x%08x %d\n", addr, data_len);
+#endif
         uint32_t tmp_len;
         uint32_t i;
         char *cmd;
@@ -1174,6 +1227,7 @@ static int gdb_server_init(const prog_gdb_server_config_t *gdb_server_conf)
         }
 
         if (start_gdb) {
+                printf("Launching GDB...\n");
                 time_ms_t time_start_ms;
                 time_ms_t time_check_ms;
 
@@ -1392,6 +1446,14 @@ connection_status_t gdb_server_verify_connection(void)
 static int gdb_server_send_swd_cmd_header_without_continue(uint32_t data_len, const uint8_t *data)
 {
         int status;
+#ifdef DBG_GDB_SERVER
+        printf("<CMD%02x %02x", data[0], data[1]);
+        struct cmdinfo *info = get_cmd_info(data[0]);
+        if(info) {
+                printf(" %s - %s", info->name, info->desc);
+        }
+        printf("\n");
+#endif
 
         if ((status = gdb_server_send_write_cmd(swd_addr.cmd_buf_addr, data_len, data)) != 0) {
                 printf("Failed to send write\n");

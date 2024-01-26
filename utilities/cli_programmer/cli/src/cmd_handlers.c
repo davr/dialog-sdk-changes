@@ -1468,9 +1468,9 @@ static int cmdh_read_flash_info(int argc, char *argv[])
                         break;
                 }
 
-                prog_print_log("Manufacturer = %s\n", man);
-                prog_print_log("Device model = %s\n", model);
-                prog_print_log("Device size = %u MB\n", size);
+                prog_print_log("Manufacturer = %s [%02x]\n", man, flash_info.oqspi_flash_info.man_id);
+                prog_print_log("Device model = %s [%02x]\n", model, flash_info.oqspi_flash_info.type);
+                prog_print_log("Device size = %u MB [%02x]\n", size, flash_info.oqspi_flash_info.density);
         } else {
                 prog_print_log("QSPI flash NOT present\n");
         }
@@ -1534,9 +1534,9 @@ static int cmdh_read_flash_info(int argc, char *argv[])
                         break;
                 }
 
-                prog_print_log("Manufacturer = %s\n", man);
-                prog_print_log("Device model = %s\n", model);
-                prog_print_log("Device size = %u MB\n", size);
+                prog_print_log("Manufacturer = %s [%02x]\n", man, flash_info.oqspi_flash_info.man_id);
+                prog_print_log("Device model = %s [%02x]\n", model, flash_info.oqspi_flash_info.type);
+                prog_print_log("Device size = %u MB [%02x]\n", size, flash_info.oqspi_flash_info.density);
         } else {
                 prog_print_log("OQSPI flash NOT present\n");
         }
