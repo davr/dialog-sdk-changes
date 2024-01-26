@@ -30,6 +30,7 @@ def start_jlink_gdb_server(cmd_str, port):
     if jlink_gdb_server_instance is not None or cmd_str is None:
         # Already started or no command
         return
+    return
 
     # Check that something is listening on the same port
     check_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -154,8 +155,8 @@ class CliProgrammer(Application):
             cmd.append(str(serial_port))
         else:
             # Start JLinkGDBServer instance if needed
-            start_jlink_gdb_server(self.__get_gdb_server_conf_field('gdb_server_path'),
-                                   int(self.__get_gdb_server_conf_field('port')))
+            # start_jlink_gdb_server(self.__get_gdb_server_conf_field('gdb_server_path'),
+            #                        int(self.__get_gdb_server_conf_field('port')))
             if check_booter_load:
                 cmd.append('--check-booter-load')
 

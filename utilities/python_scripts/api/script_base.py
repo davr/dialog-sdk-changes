@@ -167,9 +167,9 @@ def prepare_cli_programmer_ini(cfg=None, prod_id=None, device_id=None, port=None
     config = ConfigParser()
     config.read(cfg)
 
-    config.set(gdb_server_section, 'gdb_server_path',
-               get_gdb_server_path(jlink_path=jlink_path, prod_id=prod_id, device_id=device_id,
-                                   port=port, swoport=port + 1, telnetport=port + 2, log=log))
+    # config.set(gdb_server_section, 'gdb_server_path',
+    #            get_gdb_server_path(jlink_path=jlink_path, prod_id=prod_id, device_id=device_id,
+    #                                port=port, swoport=port + 1, telnetport=port + 2, log=log))
     config.set(gdb_server_section, 'port', str(port))
 
     trc_cmd = config.get(trc_section, 'target_reset_cmd')
