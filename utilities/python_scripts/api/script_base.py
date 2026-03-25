@@ -143,7 +143,7 @@ def prepare_cli_programmer_ini(cfg=None, prod_id=None, device_id=None, port=None
         return gdb_server_path
 
     if not device_id:
-        device_id = select_jlink_serial(jlink_path)
+        device_id = "000" #select_jlink_serial(jlink_path)
 
     if not device_id:
         ui.print_message("No valid device selected.\nExecution aborted.\n")

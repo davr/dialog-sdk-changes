@@ -30,6 +30,7 @@ def start_jlink_gdb_server(cmd_str, port):
     if jlink_gdb_server_instance is not None or cmd_str is None:
         # Already started or no command
         return
+    print("Not launching GDB")
     return
 
     # Check that something is listening on the same port
@@ -145,9 +146,9 @@ class CliProgrammer(Application):
 
     def run(self, check_booter_load=True, serial_port=None, **kwargs):
         cmd = ['--cfg', self.__temp_cfg]
-        print("Config:")
-        with open(self.__temp_cfg, "r") as f:
-            print(f.read())
+        # print("Config:")
+        # with open(self.__temp_cfg, "r") as f:
+        #     print(f.read())
 
         if serial_port:
             if check_booter_load:
@@ -164,8 +165,8 @@ class CliProgrammer(Application):
             cmd.append('gdbserver')
 
         kwargs['args'] = cmd + kwargs.get('args', [])
-        print("Exec cmd: ")
-        print(" ".join(kwargs['args']))
+        # print("Exec cmd: ")
+        # print(" ".join(kwargs['args']))
         return super(CliProgrammer, self).run(**kwargs)
 
     def read_flash_info(self, **kwargs):

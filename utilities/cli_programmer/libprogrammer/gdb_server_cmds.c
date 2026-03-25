@@ -72,7 +72,7 @@
 #define ADDRESS_TMP                     (0xFFFFFFFF)
 #define VIRTUAL_BUF_ADDRESS             (0x80000000)
 #define GDB_SERVER_REPEATS_LIMIT        3
-#define DBG_GDB_SERVER                  1
+#define DBG_GDB_SERVER                  0
 #define ACK_CHAR                        '+'
 #define NACK_CHAR                       '-'
 #define CHUNK_SIZE                      0x2000
@@ -923,7 +923,7 @@ static int gdb_server_send_read_cmd(uint32_t addr, uint32_t len)
 /* send write command to GDB Server, command syntax typical for GDB */
 static int gdb_server_send_write_cmd(uint32_t addr, uint32_t data_len, const uint8_t *data)
 {
-#ifdef DBG_GDB_SERVER
+#if DBG_GDB_SERVER
         printf("<WRT 0x%08x %d\n", addr, data_len);
 #endif
         uint32_t tmp_len;
@@ -1378,7 +1378,9 @@ static bool gdb_server_cmd_dummy(void)
                 return false;
         }
 
+#if DBG_GDB_SERVER
         printf("Bootloader ok!\n");
+#endif
         return true;
 }
 
@@ -1434,10 +1436,14 @@ connection_status_t gdb_server_verify_connection(void)
                 return CONN_ERROR;
         } else {
                 if (configuration.check_bootloader && gdb_server_uartboot_is_running()) {
+#if DBG_GDB_SERVER
                         printf("Connected to bootloader\n");
+#endif
                         return CONN_ESTABLISHED;
                 } else {
+#if DBG_GDB_SERVER
                         printf("Possible to connect\n");
+#endif
                         return CONN_ALLOWED;
                 }
         }
@@ -1446,7 +1452,7 @@ connection_status_t gdb_server_verify_connection(void)
 static int gdb_server_send_swd_cmd_header_without_continue(uint32_t data_len, const uint8_t *data)
 {
         int status;
-#ifdef DBG_GDB_SERVER
+#if DBG_GDB_SERVER
         printf("<CMD%02x %02x", data[0], data[1]);
         struct cmdinfo *info = get_cmd_info(data[0]);
         if(info) {
@@ -1775,7 +1781,9 @@ static int gdb_server_read_ack(void)
                 return ERR_GDB_SERVER_INVALID_RESPONSE;
         }
 
+#if DBG_GDB_SERVER
         printf("ack: %02x (a=%02x,n=%02x)\n", ack_nak, ACK, NAK);
+#endif
 
         return (ack_nak != ACK) ? ERR_PROT_COMMAND_ERROR : 0;
 }
