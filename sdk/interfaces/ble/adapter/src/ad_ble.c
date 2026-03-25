@@ -52,6 +52,13 @@
 #include "gapm_task.h"
 #include "sys_tcs.h"
 
+#ifdef CONFIG_RTT
+#include "SEGGER_RTT.h"
+#define BLE_AD_LOG(msg) SEGGER_RTT_WriteString(0, msg)
+#else
+#define BLE_AD_LOG(msg) ((void)0)
+#endif
+
         #include "hw_sys_regs.h"
         #include "gapc.h"
         #if (dg_configRF_ENABLE_RECALIBRATION == 1)
@@ -62,6 +69,9 @@
         #if (USE_BLE_SLEEP == 1)
                 #include "cmac_config_tables.h"
                 #include "hw_bsr.h"
+                        #if (dg_configUSE_LP_CLK == LP_CLK_RCX)
+                                #include "sys_clock_mgr_internal.h"
+                        #endif
         #endif /* USE_BLE_SLEEP */
 
 
@@ -622,6 +632,7 @@ static OS_TASK_FUNCTION(ad_ble_task, pvParameters)
  */
 void ad_ble_init(void)
 {
+        BLE_AD_LOG("[AD_BLE] ad_ble_init enter\n\r");
         // BLE ROM variables initialization
         ble_platform_initialization();
 
@@ -645,6 +656,8 @@ void ad_ble_init(void)
                        adapter_if.task);           // No task handle
 
         OS_ASSERT(adapter_if.task);
+
+        BLE_AD_LOG("[AD_BLE] ad_ble_init done\n\r");
 
         DBG_CONFIGURE_LOW(BLE_ADAPTER_DEBUG, BLEBDG_ADAPTER); /* led (on: active, off: sleeping) */
 
@@ -697,12 +710,16 @@ static void ad_ble_handle_adapter_msg(ad_ble_msg_t *msg)
 {
         adapter_op = msg->operation;
 
+        BLE_AD_LOG("[AD_BLE] handle_adapter_msg\n\r");
+
         switch (msg->operation) {
         // Only handle initialization command for now
         case AD_BLE_OP_INIT_CMD:
         {
+                BLE_AD_LOG("[AD_BLE] AD_BLE_OP_INIT_CMD begin\n\r");
                 /* Initialize BLE stack */
                 ble_stack_init();
+                BLE_AD_LOG("[AD_BLE] AD_BLE_OP_INIT_CMD done\n\r");
                 break;
         }
         case AD_BLE_OP_RESET_CMD:
@@ -1115,7 +1132,11 @@ void ad_ble_update_wakeup_time(void)
                 while (hw_bsr_try_lock(HW_BSR_MASTER_SYSCPU, HW_BSR_WAKEUP_CONFIG_POS) == false);
                 prev_value = cmac_dynamic_config_table_ptr->wakeup_time;
 #if (dg_configUSE_LP_CLK == LP_CLK_RCX)
-                value += XTALRDY_CYCLES_TO_LP_CLK_CYCLES(hw_clk_get_xtalm_settling_time(), rcx_clock_hz);
+                uint32_t rcx_clk_hz = cm_get_rcx_clock_hz_acc() / RCX_ACCURACY_LEVEL;
+                if (rcx_clk_hz == 0) {
+                        rcx_clk_hz = 16000;
+                }
+                value += XTALRDY_CYCLES_TO_LP_CLK_CYCLES(hw_clk_get_xtalm_settling_time(), rcx_clk_hz);
 #else
                 value += XTALRDY_CYCLES_TO_LP_CLK_CYCLES(hw_clk_get_xtalm_settling_time(), dg_configXTAL32K_FREQ);
 #endif

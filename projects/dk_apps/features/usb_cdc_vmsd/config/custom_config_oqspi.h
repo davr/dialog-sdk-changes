@@ -41,13 +41,13 @@
  * FreeRTOS specific config
  */
 #define OS_FREERTOS                              /* Define this to use FreeRTOS */
-#define configTOTAL_HEAP_SIZE                   (40 * 1024) /* This is the FreeRTOS Total Heap Size */
+#define configTOTAL_HEAP_SIZE                   (80 * 1024) /* This is the FreeRTOS Total Heap Size */
 
 /*************************************************************************************************\
  * Peripheral specific config
  */
-#define dg_configFLASH_ADAPTER                  (1)
-#define dg_configNVMS_ADAPTER                   (1)
+#define dg_configFLASH_ADAPTER                  (0)
+#define dg_configNVMS_ADAPTER                   (0)
 #define dg_configNVMS_VES                       (0)
 
 /* Disable QSPI/QSPI2 so that the application doesn't look for devices that are on the ProDK motherboard */

@@ -581,8 +581,9 @@ __STATIC_FORCEINLINE void init_power_domains(void)
         GLOBAL_INT_DISABLE();
         REG_SETF(CRG_TOP, PMU_CTRL_REG, RADIO_SLEEP, 1);
         while (!REG_GETF(CRG_TOP, SYS_STAT_REG, RAD_IS_DOWN));
-        REG_SETF(CRG_TOP, PMU_CTRL_REG, SNC_SLEEP, 1);
-        while (!REG_GETF(CRG_TOP, SYS_STAT_REG, SNC_IS_DOWN));
+        /* Wake PD_SNC so the copy table can reach RAM1 (used for code storage) */
+        REG_SETF(CRG_TOP, PMU_CTRL_REG, SNC_SLEEP, 0);
+        while (!REG_GETF(CRG_TOP, SYS_STAT_REG, SNC_IS_UP));
 #ifdef OS_PRESENT
         /* OS Timer requires PD_TIM to be always on */
         REG_SETF(CRG_TOP, PMU_CTRL_REG, TIM_SLEEP, 0);

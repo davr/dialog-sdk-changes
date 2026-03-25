@@ -27,6 +27,7 @@
 #include "hw_pdc.h"
 #include "hw_wkup.h"
 #include "platform_devices.h"
+#include "stdio.h"
 
 #define PATCH_NOT_SET   (0xFFFFFFFF)
 
@@ -117,11 +118,13 @@ static void patch_config_uart(void)
 /**
  * @brief System Initialization and creation of the BLE task
  */
+extern void retarget_init(void);
+
 static OS_TASK_FUNCTION(system_init, pvParameters)
 {
         OS_TASK st_handle;
         OS_BASE_TYPE status;
-
+        /* Initialize RTT first for early debug output */
         /* Prepare clocks. Note: cm_cpu_clk_set() and cm_sys_clk_set() can be called only from a
          * task since they will suspend the task until the XTAL16M/XTAL32M has settled and, maybe,
          * the PLL is locked.
@@ -147,8 +150,11 @@ static OS_TASK_FUNCTION(system_init, pvParameters)
         /* Prepare the hardware to run this demo. */
         prvSetupHardware();
 
+        retarget_init();
         /* Set the desired sleep mode. */
         pm_sleep_mode_set(pm_mode_active);
+
+        printf("Hello cruel world/n");
 
         /* Initialize BLE Manager */
         ble_mgr_init();

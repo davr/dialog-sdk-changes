@@ -210,9 +210,9 @@ __STATIC_INLINE bool hw_clk_lpclk_is(lp_clk_is_t clk)
  */
 __STATIC_INLINE lp_clk_is_t hw_clk_get_lpclk(void)
 {
-        lp_clk_is_t lp_clk;
+        int lp_clk;
         for (lp_clk = 0; lp_clk < LP_CLK_IS_INVALID; lp_clk++) {
-                if (hw_clk_lpclk_is(lp_clk)) {
+                if (hw_clk_lpclk_is((lp_clk_is_t)lp_clk)) {
                         return lp_clk;
                 }
         }

@@ -146,10 +146,16 @@ extern uint32_t SystemCoreClock;
 
 /* ================================ IDLE / SLEEP ================================ */
 
+#ifndef configUSE_TICKLESS_IDLE
 #define configUSE_TICKLESS_IDLE                         2
+#endif
 /* The minimum allowed value for configEXPECTED_IDLE_TIME_BEFORE_SLEEP is 2. */
+#ifndef configEXPECTED_IDLE_TIME_BEFORE_SLEEP
 #define configEXPECTED_IDLE_TIME_BEFORE_SLEEP           2
+#endif
+#ifndef portSUPPRESS_TICKS_AND_SLEEP
 #define portSUPPRESS_TICKS_AND_SLEEP( x )               prvSystemSleep( x )
+#endif
 #define configPRE_STOP_PROCESSING()
 #define configPRE_SLEEP_PROCESSING( x )
 #define configPOST_SLEEP_PROCESSING()

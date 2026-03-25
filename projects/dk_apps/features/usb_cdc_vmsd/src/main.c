@@ -3,7 +3,7 @@
  *
  * @file main.c
  *
- * @brief USB CDC and VirtualMSD
+ * @brief USB CDC
  *
  * Copyright (C) 2016-2022 Dialog Semiconductor.
  * This computer program includes Confidential, Proprietary Information
@@ -26,6 +26,7 @@
 #endif
 
 #if dg_configUSE_SYS_CHARGER
+#include "sys_charger.h"
 #include "custom_charging_profile.h"
 #endif
 
@@ -42,18 +43,15 @@ static OS_TASK_FUNCTION(system_init, pvParameters)
 #endif
 
         /* Prepare clocks. Note: cm_cpu_clk_set() and cm_sys_clk_set() can be called only from a
-         * task since they will suspend the task until the XTAL16M/32M has settled and, maybe, the PLL
+         * task since they will suspend the task until the XTAL16M has settled and, maybe, the PLL
          * is locked.
          */
         cm_sys_clk_init(sysclk_XTAL32M);
-
         cm_apb_set_clock_divider(apb_div1);
         cm_ahb_set_clock_divider(ahb_div1);
         cm_lp_clk_init();
 
-        /*
-         * Initialize platform watchdog
-         */
+        /* Initialize platform watchdog */
         sys_watchdog_init();
 
 #if dg_configUSE_WDOG
@@ -102,17 +100,28 @@ static OS_TASK_FUNCTION(system_init, pvParameters)
         sys_usb_cfg(&cfg);                         /* Apply the configuration.
                                                     * Call this before the sys_usb_init()
                                                     */
-# endif /* dg_configUSB_DMA_SUPPORT */
+#endif /* dg_configUSB_DMA_SUPPORT */
 
         sys_usb_init();
 
-#if (dg_configUSE_SYS_CHARGER == 1)
+#if dg_configUSE_SYS_CHARGER
         sys_charger_init(&sys_charger_conf);
 #endif
 
         /* the work of the SysInit task is done */
         OS_TASK_DELETE(OS_GET_CURRENT_TASK());
 }
+
+
+static void periph_init(void)
+{
+        /* USB data pin configuration */
+        hw_gpio_set_pin_function(HW_GPIO_PORT_2, HW_GPIO_PIN_10, HW_GPIO_MODE_INPUT,
+                                 HW_GPIO_FUNC_USB);
+        hw_gpio_set_pin_function(HW_GPIO_PORT_2, HW_GPIO_PIN_11, HW_GPIO_MODE_INPUT,
+                                 HW_GPIO_FUNC_USB);
+}
+
 
 /**
  * @brief BLE FW demo main creates a BLE task
@@ -142,20 +151,13 @@ int main(void)
          there was insufficient FreeRTOS heap memory available for the idle and/or
          timer tasks to be created.  See the memory management section on the
          FreeRTOS web site for more details. */
-        for (;;);
-}
-
-static void periph_init(void)
-{
-        /* USB data pin configuration */
-        hw_gpio_set_pin_function(HW_GPIO_PORT_2, HW_GPIO_PIN_10, HW_GPIO_MODE_INPUT,
-                                 HW_GPIO_FUNC_USB);
-        hw_gpio_set_pin_function(HW_GPIO_PORT_2, HW_GPIO_PIN_11, HW_GPIO_MODE_INPUT,
-                                 HW_GPIO_FUNC_USB);
+        for (;;)
+                ;
 }
 
 static void prvSetupHardware(void)
 {
+
         /* Init hardware */
         pm_system_init(periph_init);
 }

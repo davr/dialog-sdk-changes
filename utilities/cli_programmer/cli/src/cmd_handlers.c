@@ -290,12 +290,6 @@ static int cmdh_write_qspi(int argc, char *argv[])
                 return 0;
         }
 
-        ret = prog_verify_connection();
-        if(ret != CONN_ESTABLISHED) {
-                prog_print_err("Could not verify connection\n");
-                return 0;
-        }
-
         ret = prog_write_file_to_qspi(addr, fname, size);
         if (ret) {
                 prog_print_err("write to %s failed: %s (%d)\n", mem_name, prog_get_err_message(ret),
@@ -330,8 +324,6 @@ static int cmdh_write_qspi_bytes(int argc, char *argv[])
                 }
                 buf[i - 1] = (uint8_t) b;
         }
-
-        ret = prog_verify_connection();
 
         ret = prog_write_to_qspi(addr, buf, argc - 1);
         if (ret) {
@@ -1143,11 +1135,6 @@ static int cmdh_write_oqspi(int argc, char *argv[])
                 return 0;
         }
 
-        if(!prog_verify_connection()) {
-                prog_print_err("could not connect to bootloader");
-                return 0;
-        }
-
         ret = prog_write_file_to_oqspi(addr, fname, size);
         if (ret) {
                 prog_print_err("write to %s failed: %s (%d)\n", mem_name, prog_get_err_message(ret),
@@ -1468,9 +1455,9 @@ static int cmdh_read_flash_info(int argc, char *argv[])
                         break;
                 }
 
-                prog_print_log("Manufacturer = %s [%02x]\n", man, flash_info.oqspi_flash_info.man_id);
-                prog_print_log("Device model = %s [%02x]\n", model, flash_info.oqspi_flash_info.type);
-                prog_print_log("Device size = %u MB [%02x]\n", size, flash_info.oqspi_flash_info.density);
+                prog_print_log("Manufacturer = %s\n", man);
+                prog_print_log("Device model = %s\n", model);
+                prog_print_log("Device size = %u MB\n", size);
         } else {
                 prog_print_log("QSPI flash NOT present\n");
         }
@@ -1534,9 +1521,9 @@ static int cmdh_read_flash_info(int argc, char *argv[])
                         break;
                 }
 
-                prog_print_log("Manufacturer = %s [%02x]\n", man, flash_info.oqspi_flash_info.man_id);
-                prog_print_log("Device model = %s [%02x]\n", model, flash_info.oqspi_flash_info.type);
-                prog_print_log("Device size = %u MB [%02x]\n", size, flash_info.oqspi_flash_info.density);
+                prog_print_log("Manufacturer = %s\n", man);
+                prog_print_log("Device model = %s\n", model);
+                prog_print_log("Device size = %u MB\n", size);
         } else {
                 prog_print_log("OQSPI flash NOT present\n");
         }

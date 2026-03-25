@@ -45,6 +45,10 @@
 #include "hw_pmu.h"
 #include "hw_sys.h"
 
+#ifdef CONFIG_RTT
+#include "SEGGER_RTT.h"
+#endif
+
 #if (dg_configUSE_HW_PDC == 0)
 #error "PDC is required for BLE sleep."
 #endif
@@ -423,6 +427,10 @@ void sys_cmac_on_error_handler(void)
 void platform_reset_sdk(uint32_t error)
 {
         reset_reason = error;
+
+#ifdef CONFIG_RTT
+        SEGGER_RTT_printf(0, "[BLE_STACK] platform_reset_sdk error=0x%08lx\n\r", (unsigned long)error);
+#endif
 
         ASSERT_ERROR(0);
 }

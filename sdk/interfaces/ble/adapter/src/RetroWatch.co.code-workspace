@@ -1,0 +1,17 @@
+{
+	"folders": [
+		{
+			"path": "../../../../../../rwtemp/RetroWatch.co"
+		}
+	],
+	"settings": {
+		"cortex-debug.variableUseNaturalFormat": false,
+		"chat.tools.terminal.autoApprove": {
+			"arm-none-eabi-gcc": true,
+			"/^\\$env:PATH = \"C:\\\\devkitPro\\\\RetroWatch\\\\bin;\" \\+ \\(\\(\\$env:PATH -split ';' \\| Where-Object \\{ \\$_ -notmatch 'DiaSemi\\|GNU Toolchain\\|Arm GNU Toolchain' \\}\\) -join ';'\\); Set-Location c:\\\\dev\\\\watch\\\\rwtemp\\\\RetroWatch\\.co\\\\firmware_phase1\\\\ram; cmd\\.exe /d /c \"make all 2>&1\"$/": {
+				"approve": true,
+				"matchCommandLine": true
+			}
+		}
+	}
+}

@@ -28,9 +28,11 @@
 
 #include "oqspi_mx25u6432.h"
 #include "oqspi_w25q64jwim.h"
+#include "oqspi_mx25u256.h"
 
 
 const oqspi_flash_config_t* oqspi_memory_config_table[] = {
+        &oqspi_MX25U256_cfg,
         &oqspi_mx25u6432_cfg,
         &oqspi_w25q64jwim_cfg,
 };

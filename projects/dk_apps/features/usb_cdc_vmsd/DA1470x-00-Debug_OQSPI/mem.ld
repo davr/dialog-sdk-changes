@@ -1,0 +1,18 @@
+
+
+
+
+
+
+
+MEMORY
+{
+        IVT : ORIGIN = 0x0F000000 + 0x200, LENGTH = 8K - 0x200
+        SHARED : ORIGIN = 0x20110000, LENGTH = 128K
+}
+        MEMORY
+        {
+                RAMC : ORIGIN = 0x10000000, LENGTH = 256K
+                RAMS (w) : ORIGIN = 0x20000000, LENGTH = (1024K + 64K)
+                FLASH (rx) : ORIGIN = 0x00000000, LENGTH = (384 * 1024)
+        }

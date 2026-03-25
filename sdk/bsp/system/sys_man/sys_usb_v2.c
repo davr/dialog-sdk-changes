@@ -35,6 +35,7 @@
 /************************************** Private definitions ***************************************/
 
 #define SYS_USB_20ms_SAFE_READOUT_MARGIN           20       /*  20ms */
+#define SYS_USB_TASK_STACK_SIZE_BYTES             1536
 
 /************************************** Forward Declarations **************************************/
 
@@ -153,7 +154,8 @@ static OS_TASK_FUNCTION(sys_usb_task, pvParameters)
                 }
 
 #if dg_configUSE_USB_ENUMERATION
-                ASSERT_WARNING(cm_cpu_clk_get() != cpuclk_160M || cm_apb_get_clock_divider() != apb_div1);
+                /* Use lock-free clock reads; this runs in a high-priority task context. */
+                ASSERT_WARNING(cm_cpu_clk_get_fromISR() != cpuclk_160M || hw_clk_get_pclk_div() != apb_div1);
 #endif
 
                 /* Handle VBUS event notification for plug-in/-out*/
@@ -434,7 +436,7 @@ void sys_usb_init(void)
                                                            debug only; not used by the kernel. */
                        sys_usb_task,                    /* The function that implements the task. */
                        NULL,                            /* The parameter passed to the task. */
-                       OS_MINIMAL_TASK_STACK_SIZE,      /* The number of bytes to allocate to the
+                       SYS_USB_TASK_STACK_SIZE_BYTES,   /* The number of bytes to allocate to the
                                                            stack of the task. */
                        OS_TASK_PRIORITY_HIGHEST - 2,    /* The priority assigned to the task. */
                        sys_usb_task_h);                 /* The task handle */

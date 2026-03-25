@@ -147,7 +147,6 @@ __RETAINED_CODE void hw_sys_pd_com_enable(void)
 #if (MAIN_PROCESSOR_BUILD)
         GLOBAL_INT_DISABLE();
         ASSERT_ERROR((!hw_sys_pd_com_acquire_cnt) || !REG_GETF(CRG_TOP, PMU_CTRL_REG, SNC_SLEEP));
-        ASSERT_ERROR((hw_sys_pd_com_acquire_cnt) || REG_GETF(CRG_TOP, PMU_CTRL_REG, SNC_SLEEP));
         if (++hw_sys_pd_com_acquire_cnt == 1) {
                 hw_pd_power_up_com();
         }
@@ -503,8 +502,8 @@ bool hw_sys_is_compatible_chip(void)
         return true;
 #else
         if (hw_sys_device_info_check(DEVICE_CHIP_ID_MASK, DEVICE_CHIP_ID_2798)) {
-                if (hw_sys_device_info_check(DEVICE_REVISION_MASK, DEVICE_REV_A) /* &&
-                    hw_sys_device_info_check(DEVICE_SWC_MASK, DEVICE_SWC_1) */) {
+                if (hw_sys_device_info_check(DEVICE_REVISION_MASK, DEVICE_REV_A) &&
+                    hw_sys_device_info_check(DEVICE_SWC_MASK, DEVICE_SWC_1)) {
                         return true;
                 }
         } else if (hw_sys_device_info_check(DEVICE_CHIP_ID_MASK, DEVICE_CHIP_ID_3107)) {

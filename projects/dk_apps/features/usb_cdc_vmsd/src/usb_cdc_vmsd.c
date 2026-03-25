@@ -244,32 +244,32 @@ static USB_VMSD_CONST_FILE _aConstFiles[] = {
         { "readme.txt", readme_txt,     sizeof(readme_txt),     0, },
 };
 
-static int usb_read_from_nvms(nvms_partition_id_t nv_id, uint8* pData, uint32 Off, uint32 Numbytes)
-{
-        nvms_t nvms;
-
-        nvms = ad_nvms_open(nv_id);
-
-        if (nvms) {
-                ad_nvms_read(nvms, Off, pData, Numbytes);
-                return 0;
-        }
-        return -1;
-}
-
-static int usb_write_to_nvms(nvms_partition_id_t nv_id, uint8* pData, uint32 Off, uint32 Numbytes)
-{
-        nvms_t nvms;
-
-        nvms = ad_nvms_open(nv_id);
-
-        if (nvms) {
-                ad_nvms_write(nvms, Off, pData, Numbytes);
-                ad_nvms_flush(nvms, true);
-                return 0;
-        }
-        return -1;
-}
+//static int usb_read_from_nvms(nvms_partition_id_t nv_id, uint8* pData, uint32 Off, uint32 Numbytes)
+//{
+//        nvms_t nvms;
+//
+//        nvms = ad_nvms_open(nv_id);
+//
+//        if (nvms) {
+//                ad_nvms_read(nvms, Off, pData, Numbytes);
+//                return 0;
+//        }
+//        return -1;
+//}
+//
+//static int usb_write_to_nvms(nvms_partition_id_t nv_id, uint8* pData, uint32 Off, uint32 Numbytes)
+//{
+//        nvms_t nvms;
+//
+//        nvms = ad_nvms_open(nv_id);
+//
+//        if (nvms) {
+//                ad_nvms_write(nvms, Off, pData, Numbytes);
+//                ad_nvms_flush(nvms, true);
+//                return 0;
+//        }
+//        return -1;
+//}
 
 /*********************************************************************
  *
@@ -291,7 +291,7 @@ static int _cbOnWrite(unsigned Lun, const U8* pData, U32 Off, U32 NumBytes, cons
                 && (strncmp("FW ", (char *)pFile->pDirEntry->acFilename, 3) == 0)
                 && (strncmp("BIN", (char *)pFile->pDirEntry->acExt, 3) == 0)
                 && pData != NULL) {
-                usb_write_to_nvms(NVMS_LOG_PART, (uint8_t *)pData, Off, NumBytes);
+     //           usb_write_to_nvms(NVMS_LOG_PART, (uint8_t *)pData, Off, NumBytes);
         }
 
         return 0;
@@ -320,7 +320,7 @@ static int _cbOnRead(unsigned Lun, U8* pData, U32 Off, U32 NumBytes, const USB_V
             && (strncmp("FW ", (char *)pFile->pDirEntry->acFilename, 3) == 0)
             && (strncmp("BIN", (char *)pFile->pDirEntry->acExt, 3) == 0)
             && pData != NULL) {
-                usb_read_from_nvms(NVMS_LOG_PART, (uint8_t *)pData, Off, NumBytes);
+  //              usb_read_from_nvms(NVMS_LOG_PART, (uint8_t *)pData, Off, NumBytes);
         }
 
         return 0;

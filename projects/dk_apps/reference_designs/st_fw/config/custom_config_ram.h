@@ -19,6 +19,12 @@
 
 #define CONFIG_USE_BLE
 
+#define CONFIG_RTT
+#define CONFIG_RETARGET
+
+#define dg_configUSE_HW_DMA                     (1)
+#define dg_configUSE_HW_UART                    (1)
+
 /*************************************************************************************************\
  * System configuration
  */

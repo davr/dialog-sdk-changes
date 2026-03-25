@@ -31,7 +31,7 @@
 #include "hw_usb.h"
 #include "hw_gpio.h"
 #if (dg_configUSE_LP_CLK == LP_CLK_RCX)
-#include "../sys_man/sys_rcx_calibrate_internal.h"
+#include "../sys_man/sys_rc_clocks_calibration_internal.h"
 #endif
 #if (dg_configRTC_CORRECTION == 1)
 #include "hw_rtc.h"
@@ -487,7 +487,9 @@ static void vLPTimerCallback(OS_TIMER pxTimer)
         if ((dg_configLP_CLK_SOURCE == LP_CLK_IS_ANALOG) &&
                 ((dg_configUSE_LP_CLK == LP_CLK_32000) || (dg_configUSE_LP_CLK == LP_CLK_32768))) {
                 hw_clk_set_lpclk(LP_CLK_IS_XTAL32K);            // Set XTAL32K as the LP clock
+#if (dg_configUSE_LP_CLK != LP_CLK_RCX)
                 sys_timer_set_timer_vars(LP_configSYSTICK_CLOCK_HZ, LP_configTICK_RATE_HZ, LP_TICK_PERIOD);
+#endif
                 hw_clk_disable_lpclk(LP_CLK_IS_RCX);            // Disable RCX
 #if dg_configUSE_HW_RTC
                 reconfigure_rtc();
@@ -733,7 +735,9 @@ void cm_lpclk_init_low_level_internal(void)
                 hw_clk_disable_lpclk(LP_CLK_IS_XTAL32K);        // Disable XTAL32K
                 hw_clk_disable_lpclk(LP_CLK_IS_RCX);            // Disable RCX
 #ifdef OS_PRESENT
+#if (dg_configUSE_LP_CLK != LP_CLK_RCX)
                 sys_timer_set_timer_vars(LP_configSYSTICK_CLOCK_HZ, LP_configTICK_RATE_HZ, LP_TICK_PERIOD);
+#endif
 #endif
                 hw_clk_set_lpclk(LP_CLK_IS_EXTERNAL);           // Set EXTERNAL as the LP clock
         } else { // LP_CLK_IS_ANALOG
@@ -968,6 +972,11 @@ void cm_rc_clocks_calibration_task_init(void)
 
 void cm_sys_clk_init(sys_clk_t type)
 {
+#ifdef OS_PRESENT
+        /* These handles live in retained RAM; force fresh RTOS objects on each boot init. */
+        cm_mutex = NULL;
+        xEventGroupCM_xtal = NULL;
+#endif
         CM_MUTEX_CREATE();                                  // Create Mutex. Called only once!
 #ifdef OS_PRESENT
         xEventGroupCM_xtal = OS_EVENT_GROUP_CREATE();       // Create Event Group
@@ -1085,7 +1094,7 @@ static void sys_enable_pll(void)
 
 void cm_sys_enable_pll_usb(void)
 {
-        CM_MUTEX_GET();
+        /* USB service drives this sequence; avoid RTOS recursive-mutex dependency here. */
 
         cm_enable_xtalm();
         // Make sure the XTAL32M has settled
@@ -1096,13 +1105,11 @@ void cm_sys_enable_pll_usb(void)
 
         hw_clk_pll_usb_on();
         cm_wait_pll_usb_lock();
-
-        CM_MUTEX_PUT();
 }
 
 void cm_sys_disable_pll_usb(void)
 {
-        CM_MUTEX_GET();
+        /* Paired with cm_sys_enable_pll_usb(); keep this path lock-free as well. */
 
 #ifdef OS_PRESENT
         OS_EVENT_GROUP_CLEAR_BITS(xEventGroupCM_xtal, PLL_USB_AVAILABLE);
@@ -1111,8 +1118,6 @@ void cm_sys_disable_pll_usb(void)
         pll_usb_locked = false;
 
         pmu_1v2_restore_voltage();
-
-        CM_MUTEX_PUT();
 }
 
 #ifdef OS_PRESENT

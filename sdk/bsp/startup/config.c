@@ -209,46 +209,46 @@ void _ttywrch(int ch)
 }
 #endif /* !dg_configSYS_DBG_LOG_PROTECTION */
 
-__USED
-int _read (int fd, char *ptr, int len)
-{
-        int ret = 0;
-
-        hw_sys_pd_com_enable();
-        HW_GPIO_SET_PIN_FUNCTION(CONFIG_RETARGET_UART_RX);
-        HW_GPIO_PAD_LATCH_ENABLE(CONFIG_RETARGET_UART_RX);
-
-        if (uart_needs_initialization()) {
-                retarget_reinit();
-        }
-
-        /*
-         * we need to wait for anything to read and return since stdio will assume EOF when we just
-         * return 0 from _read()
-         */
-        while (!hw_uart_is_data_ready(CONFIG_RETARGET_UART)) {
-
-#if defined(OS_PRESENT)
-#if !defined(OS_FEATURE_SINGLE_STACK)
-                /*
-                 * Use some short sleep to give a time for the Idle task to make its work
-                 * e.g. freeing memory in OS e.g. deleting task if it is not needed anymore.
-                 */
-                OS_DELAY(2);
-#endif
-#endif /* OS_PRESENT */
-        }
-
-        /* and now read as much as possible */
-        while (hw_uart_is_data_ready(CONFIG_RETARGET_UART) && ret < len) {
-                ptr[ret++] = hw_uart_read(CONFIG_RETARGET_UART);
-        }
-
-        HW_GPIO_PAD_LATCH_DISABLE(CONFIG_RETARGET_UART_RX);
-        hw_sys_pd_com_disable();
-
-        return ret;
-}
+//__USED
+//int _read (int fd, char *ptr, int len)
+//{
+//        int ret = 0;
+//
+//        hw_sys_pd_com_enable();
+//        HW_GPIO_SET_PIN_FUNCTION(CONFIG_RETARGET_UART_RX);
+//        HW_GPIO_PAD_LATCH_ENABLE(CONFIG_RETARGET_UART_RX);
+//
+//        if (uart_needs_initialization()) {
+//                retarget_reinit();
+//        }
+//
+//        /*
+//         * we need to wait for anything to read and return since stdio will assume EOF when we just
+//         * return 0 from _read()
+//         */
+//        while (!hw_uart_is_data_ready(CONFIG_RETARGET_UART)) {
+//
+//#if defined(OS_PRESENT)
+//#if !defined(OS_FEATURE_SINGLE_STACK)
+//                /*
+//                 * Use some short sleep to give a time for the Idle task to make its work
+//                 * e.g. freeing memory in OS e.g. deleting task if it is not needed anymore.
+//                 */
+//                OS_DELAY(2);
+//#endif
+//#endif /* OS_PRESENT */
+//        }
+//
+//        /* and now read as much as possible */
+//        while (hw_uart_is_data_ready(CONFIG_RETARGET_UART) && ret < len) {
+//                ptr[ret++] = hw_uart_read(CONFIG_RETARGET_UART);
+//        }
+//
+//        HW_GPIO_PAD_LATCH_DISABLE(CONFIG_RETARGET_UART_RX);
+//        hw_sys_pd_com_disable();
+//
+//        return ret;
+//}
 
 # if dg_configSYS_DBG_LOG_PROTECTION
 /*
@@ -284,6 +284,7 @@ __STATIC_INLINE SYS_BSR_PERIPH_ID get_bsr_id()
 
 #define BSR_RETARGET_PUT()      sys_bsr_release(BSR_MASTER, get_bsr_id());
 
+extern void usb_tx(void* data, int len);
 /* Ancillary print function that calls UART LLD with the specified string to be output. */
 static int vprint(const char *fmt, va_list argp)
 {
@@ -314,6 +315,7 @@ static int vprint(const char *fmt, va_list argp)
                 /* Step 2 - Print the actual debug logging string */
                 len = vsnprintf(string, MAX_LEN, fmt, argp);
                 if (len > 0) {
+             //           usb_tx(string, len);
                         hw_uart_send(CONFIG_RETARGET_UART, string, len, NULL, NULL);
                 } else {
                         hw_uart_send(CONFIG_RETARGET_UART, "Error in composing the debug message!\n", 38, NULL, NULL);

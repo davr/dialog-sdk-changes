@@ -240,8 +240,27 @@ __RETAINED_CODE void BusFault_Handler(void)
 __RETAINED_CODE void UsageFault_Handler(void)
 {
         volatile uint16_t usage_fault_status_reg __UNUSED;
+        uint32_t *fault_sp;
+        uint32_t exc_lr;
 
         usage_fault_status_reg = (SCB->CFSR & SCB_CFSR_USGFAULTSR_Msk) >> SCB_CFSR_USGFAULTSR_Pos;
+
+        __asm volatile ("mov %0, lr" : "=r" (exc_lr));
+        if (exc_lr & (1UL << 2)) {
+                __asm volatile ("mrs %0, psp" : "=r" (fault_sp));
+        } else {
+                __asm volatile ("mrs %0, msp" : "=r" (fault_sp));
+        }
+
+        hardfault_event_data[0] = 0x55534654;                // 'USFT'
+        hardfault_event_data[1] = fault_sp ? fault_sp[6] : 0; // PC (stacked)
+        hardfault_event_data[2] = fault_sp ? fault_sp[5] : 0; // LR (stacked)
+        hardfault_event_data[3] = fault_sp ? fault_sp[7] : 0; // xPSR
+        hardfault_event_data[4] = SCB->CFSR;
+        hardfault_event_data[5] = SCB->HFSR;
+        hardfault_event_data[6] = SCB->DFSR;
+        hardfault_event_data[7] = (uint32_t)fault_sp;        // Exception SP
+        hardfault_event_data[8] = exc_lr;                    // EXC_RETURN/LR
 
 #if dg_configENABLE_MTB
         /* Disable MTB */
